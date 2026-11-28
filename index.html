@@ -168,20 +168,21 @@
           </div>
 
           <button class="btn-human-call" id="btn-call-human">
-            💬 Consultar Plantonista (Humano)
+            💬 Solicitar telelaudo (central da rede)
           </button>
         </div>
 
         <!-- NOVA VISÃO: CHAT HUMANO -->
         <div class="chat-view" id="xai-view-chat">
+          <div class="chat-sla-tag">Integração Central de Teleradiologia • Prioridade Urgência</div>
           <div class="chat-bubble msg-out">
-            Solicitando 2ª opinião: suspeita de consolidação pulmonar (pneumonia) após realce de ruído...
+            Exame anexado com marcação da IA: dúvida em opacidade de base pulmonar (criança, 8a).
           </div>
           <div class="typing-indicator" id="chat-typing">
-            Dr. Roberto (Teleradiologia) está analisando...
+            Encaminhado para a fila prioritária da central...
           </div>
           <div class="chat-bubble msg-in" id="chat-reply" style="display: none;">
-            <strong>Dr. Roberto (Radiologista):</strong> Confirmo o achado da IA. A opacidade em lobo inferior fica evidente na versão <em>Enhanced</em>. Sugiro correlação clínica e conduta para pneumonia.
+            <strong>Dr. Roberto (Central de Telelaudo):</strong> Confirmo o achado da IA. Opacidade em lobo inferior evidente na versão <em>Enhanced</em>. Sugiro correlação clínica e conduta para pneumonia.
           </div>
           <button class="btn-back-chat" id="btn-back-xai">← Voltar para Controles da IA</button>
         </div>
@@ -200,7 +201,7 @@
         <span class="modal-code">QA-SNR-78</span>
       </div>
       <p class="modal-body-text">
-        ⚠️ <strong>Qualidade de imagem: <strong>subótima</strong> — (78% de ruído estrutural).</strong><br/><br/>
+        ⚠️ <strong>Qualidade de imagem: subótima — (78% de ruído estrutural).</strong>
         Causa provável: Subexposição ou degradação na aquisição. O diagnóstico visual direto pode ser comprometido. Deseja aplicar a restauração e ver a 2ª opinião da IA?
       </p>
       <div class="modal-footer">
