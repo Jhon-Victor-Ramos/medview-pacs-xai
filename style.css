@@ -339,9 +339,13 @@ PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
+.comparison-wrapper.side-by-side {
+  margin-right: 330px; /* abre espaço para o painel direito no Estado 3 */
+}
+
 /* Quando está no modo Both (Lado a Lado), ajusta a largura máxima de cada imagem */
 .comparison-wrapper.side-by-side .xray-img {
-  max-width: 42vw;
+  max-width: 31vw;
   max-height: 74vh;
 }
 

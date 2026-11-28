@@ -133,6 +133,16 @@ function updateHeatmapVisibility() {
   document.querySelectorAll(".roi-badge").forEach(el => {
     el.classList.toggle("visible-block", showXaiOverlay);
   });
+  const roiBadges = document.querySelectorAll(".roi-badge");
+  heatmapSlider.addEventListener("input", function (event) {
+    const val = Number(event.target.value);
+    const normalizedOpacity = val / 100;
+
+    heatmaps.forEach(h => { h.style.opacity = normalizedOpacity; });
+    roiRings.forEach(r => { r.style.opacity = Math.min(normalizedOpacity * 1.2, 1); });
+    roiBadges.forEach(b => { b.style.opacity = val === 0 ? 0 : Math.min(normalizedOpacity * 1.4, 1); });
+    sliderPercentage.textContent = `${val}%`;
+  });
 }
 
 /**
