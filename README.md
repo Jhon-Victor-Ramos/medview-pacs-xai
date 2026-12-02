@@ -1,12 +1,24 @@
-<h1 align="center"> Paralaxe </h1>
+<div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/logo-paralaxe-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="img/logo-paralaxe-light.svg">
-  <img align="right" height="80" src="img/logo-paralaxe-dark.svg" alt="Logo Paralaxe">
-</picture>
+  <!-- Logo Geométrica Centralizada -->
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/logo-paralaxe-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/logo-paralaxe-light.svg">
+    <img height="85" src="img/logo-paralaxe-dark.svg" alt="Logo Paralaxe">
+  </picture>
 
-> Dois pontos de vista. Um diagnóstico seguro. Interface de Suporte à Decisão Clínica (CDSS) e Inteligência Artificial Explicável (XAI) integrada a visualizadores PACS para triagem radiológica de urgência no SUS.
+  <br>
+
+  <!-- Tipografia Editorial Estilo 'The Seasons' -->
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/title-paralaxe-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/title-paralaxe-light.svg">
+    <img height="48" src="img/title-paralaxe-dark.svg" alt="PARALAXE">
+  </picture>
+
+  <p><em>Dois pontos de vista. Um diagnóstico seguro.</em></p>
+
+</div>
 
 *ⓘ Este repositório centraliza a documentação de pesquisa em Interação Humano-Computador (IHC) e o código-fonte do protótipo funcional do projeto **Paralaxe**. O artefato foi desenvolvido na disciplina de Concepção de Artefatos Digitais (CAD) do Centro de Informática da Universidade Federal de Pernambuco (CIn-UFPE), sob orientação do Prof. Dr. Alex Sandro Gomes.*
 
