@@ -1,33 +1,71 @@
-# MedView PACS - Protótipo XAI
+<h1 align="center"> Paralaxe </h1>
 
-Protótipo de alta fidelidade desenvolvido para a disciplina de Concepção de Artefatos Digitais (_CAD_) do Centro de Informática da UFPE (_CIn_-UFPE).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/logo-paralaxe-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="img/logo-paralaxe-light.svg">
+  <img align="right" height="80" src="img/logo-paralaxe-dark.svg" alt="Logo Paralaxe">
+</picture>
 
-O objetivo deste projeto é simular uma interface de _Sistema de Suporte à Decisão Clínica_ (CDSS) integrada a um visualizador _PACS_ (basicamente, exames de imagens), aplicando conceitos de Inteligência Artificial Explicável (_XAI_) e *Human-in-the-Loop* para reduzir a carga cognitiva de médicos não-radiologistas no SUS.
+> Dois pontos de vista. Um diagnóstico seguro. Interface de Suporte à Decisão Clínica (CDSS) e Inteligência Artificial Explicável (XAI) integrada a visualizadores PACS para triagem radiológica de urgência no SUS.
 
-## Funcionalidades Simuladas
-Este protótipo não possui back-end. Ele foi construído para testes de usabilidade qualitativos utilizando a técnica do **[Mágico de Oz](https://www-nngroup-com.translate.goog/articles/wizard-of-oz/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt&_x_tr_pto=tc)**.
+*ⓘ Este repositório centraliza a documentação de pesquisa em Interação Humano-Computador (IHC) e o código-fonte do protótipo funcional do projeto **Paralaxe**. O artefato foi desenvolvido na disciplina de Concepção de Artefatos Digitais (CAD) do Centro de Informática da Universidade Federal de Pernambuco (CIn-UFPE), sob orientação do Prof. Dr. Alex Sandro Gomes.*
 
-* **Auditoria de imagem:** Alerta modal sobre ruído/baixa qualidade estrutural da aquisição radiológica.
-* **Mapa de calor (Grad-CAM):** Indicação visual de anomalias com controle de opacidade pelo usuário.
-* **Explicabilidade (XAI):** _Tooltips_ com justificativas clínicas sobre as regiões marcadas pela IA.
-* **Comparativo Side-by-Side:** Alternância visual entre imagem original (RAW) e aprimorada (Enhanced).
-* **Escalonamento Humano:** Simulação de chat assíncrono para solicitação de 2ª opinião de teleradiologia.
+🔗 **Acesso ao Protótipo Funcional (Live Demo):** Link por vir
 
-## Controles de Teste (Mágico de Oz)
-Para o pesquisador operar a transição de telas de forma invisível durante as entrevistas (*Think-Aloud Protocol*), os seguintes atalhos de teclado estão configurados:
+*(Para experiência fiel de estação radiológica, acesse pelo desktop e pressione `F11` para Tela Cheia).*
 
-* `Seta para a Direita (ArrowRight)`: Avança o estado do protótipo (1. Dor -> 2. Alerta -> 3. Solução XAI).
-* `Seta para a Esquerda (ArrowLeft)`: Retorna ao estado anterior.
-* `Shift + Clique na Imagem`: Calibra as coordenadas (Eixo X e Y) do mapa de calor e do tooltip de explicação para o local exato da lesão anatômica antes do início do teste.
+---
 
-## Tecnologias
-* HTML5
-* CSS3 (Vanilla, CSS Variables, Flexbox)
-* JavaScript (Vanilla)
+## 1. O Problema e a Proposta de Valor
+Em UPAs (unidades de pronto atendimento), UTIs e hospitais do interior do SUS, médicos clínicos (que são não-radiologistas) frequentemente precisam tomar decisões **muito** importantes diante de **radiografias de tórax com baixa qualidade técnica** (erro de penetrância, subexposição e ruído estrutural) sem um radiologista laudando na ponta.
 
-## Hospedagem
-Disponível via [_GitHub Pages_](https://docs.github.com/pt/pages/getting-started-with-github-pages/creating-a-github-pages-site). Para uma melhor experiência de simulação, recomenda-se acessar pelo Google Chrome e utilizar o modo Tela Cheia (`F11`).
+A insegurança diagnóstica gera o **loop do retrabalho**: a imagem é desprezada e o exame é repetido — dobrando o custo de insumos, travando o fluxo da emergência e submetendo pacientes vulneráveis à **dupla exposição à radiação**.
 
-Link:
-- *<a href="https://jhon-victor-ramos.github.io/medview-pacs-xai/" target="_blank" rel="noopener noreferrer">medview-pacs-xai</a>*
+O **Paralaxe** atua como um *Plugin* nativo no visualizador PACS do hospital, combinando o **olhar clínico humano** com o **olhar computacional da IA Explicável (XAI)** (*Second Reader* / *Human-in-the-Loop*).
 
+---
+
+## 2. Arquitetura da Interface e Funcionalidades (Versão 2)
+O protótipo foi construído em *Front-End* puro utilizando a técnica do **Mágico de Oz** para avaliação empírica de usabilidade mediante o protocolo **Think-Aloud**:
+
+* **Auditoria Automática de Aquisição (`QA-SNR`):** Detecta ruído estrutural severo (ex.: 78%) e notifica falhas técnicas de subexposição antes que o exame seja descartado.
+* **Restauração Digital (*Enhanced / Denoise*):** Filtro de realce em 1 clique que recupera a visualização de estruturas anatômicas ocultas (como anéis traqueais, parênquima pulmonar e contornos do mediastino).
+* **Modo *Both (Lado a Lado)*:** Exibe simultaneamente a aquisição original 100% pura (à esquerda) e a imagem restaurada com suporte de IA (à direita), prevenindo o **Viés de Automação**.
+* **Mapa de Calor (*Grad-CAM*) com Controle de Opacidade (`0%` a `100%`):** Permite ao médico atenuar ou ocultar a camada da IA em tempo real para inspecionar o tecido puro.
+* **Explicabilidade Aberta no Painel Lateral (XAI):** Exibe o score de predição (`91%`), tag ancorada na Região de Interesse (ROI) e a base de evidência clínica textual diretamente visível sem exigir cliques em ícones ocultos.
+* **Escalonamento de Exceção:** Canal integrado para segunda opinião remota em casos limítrofes inconclusivos.
+
+---
+
+## 3. Evolução Guiada por Testes de Usabilidade (`v1` ➔ `v2` ➔ `v3`)
+O projeto passou por validação em campo com **7 profissionais da área de saúde e tecnologia médica** (cirurgião, clínica de emergência, supervisor de radiologia, médico/founder de HealthTech de IA, cardiologista, avaliador de fluxo e especialista em governança de IA):
+
+| Versão | Foco Clínico | Achados nos Testes (*Think-Aloud*) | Ajustes Implementados |
+| :--- | :--- | :--- | :--- |
+| **v1 (Piloto)** | Raio-X de Punho / Tórax Inicial | • Médico corrigiu falso positivo da IA (quebra do viés de automação).<br>• Falha de *signifier* na sigla acadêmica `"XAI"` (acionada apenas porque piscava).<br>• `0%` de descoberta autônoma do ícone `(i)` isolado no rodapé. | • Migração de escopo de fraturas ósseas para **patologias sutis em Raio-X de Tórax**.<br>• Substituição do rótulo `"XAI"` por **`"Filtro IA"`**.<br>• Eliminação do `(i)` escondido e integração da **Justificativa Clínica aberta** no card lateral. |
+| **v2 (Atual)** | Raio-X de Tórax (Pneumonia / Mediastino) | • Identificação clínica imediata de **mediastino alargado** e anéis da traqueia após ativar o modo *Enhanced*.<br>• Validação da retenção do exame na UTI (evitando repetição e dupla radiação). | • Preservação da imagem `Original` 100% limpa no modo `Both`.<br>• Presets radiológicos dedicados (`PULMÃO` e `MEDIASTINO`).<br>• Tag `IA • 91%` ancorada diretamente sobre o mapa de calor. |
+| **v3 (Roadmap)** | Visão de Futuro | • Demanda por ancoragem visual histórica além do percentual de predição e adaptação para monitores comuns. | • **Raciocínio Baseado em Casos (CBR):** Barra lateral com casos semelhantes validados.<br>• Calibração adaptativa para telas não-OLED. |
+
+---
+
+## 4. Controles de Simulação (Para Avaliadores / Mágico de Oz)
+Durante os testes de usabilidade, o protótipo responde tanto a cliques diretos nos componentes quanto a atalhos de teclado:
+
+* `Seta Direita (→)` ou clique em **`Filtro IA`**: Avança pelos 3 estados (`1. Imagem RAW com Ruído` ➔ `2. Modal de Auditoria QA` ➔ `3. Assistente XAI + Grad-CAM`).
+* `Seta Esquerda (←)`: Retorna ao estado anterior.
+* `Shift + Clique` sobre o exame: Recalibra dinamicamente as coordenadas (`X, Y`) do Mapa de Calor e da tag `IA • 91%`.
+
+---
+
+## 5. Diretrizes Técnicas de Viabilidade (Visão de Implementação)
+* **Privacidade (*Privacy by Design* / LGPD):** Arquitetura projetada para execução *On-Premise* ou via desidentificação automática das tags DICOM antes da inferência.
+* **Mitigação de *Overfitting*:** Estratégia de treinamento baseada em *Data Augmentation* com injeção sintética de ruído gaussiano e subexposição sobre bases públicas (*NIH ChestX-ray14* e *CheXpert Stanford*).
+
+---
+
+## 6. Equipe 07 (CIn-UFPE — 2026.2)
+* **Clarice Carvalho** (`ccfsp`)
+* **Gabriel Henrique** (`ghps3`)
+* **Jhon Victor** (`jvrm`)
+* **Juan Vinicius** (`jvtmfg`)
+* **Maria Luiza** (`mlsn`)
