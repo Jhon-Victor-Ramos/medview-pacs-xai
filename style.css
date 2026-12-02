@@ -1,25 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
 /* ==========================================================================
-  CONFIGURAÇÃO RÁPIDA DO MAPA DE CALOR
-  Dica: apertar o `Shift + Clique Direito` pode alterar o heatmap
-  ========================================================================== */
+   CONFIGURAÇÃO DO MAPA DE CALOR (CALIBRAÇÃO VIA SHIFT + CLIQUE)
+   ========================================================================== */
 :root {
-  /* Demarca a posição inical do heatmap (apenas para o protótipo essa posição é definida inicalmente) */
   --heatmap-top: 69.1%;
   --heatmap-left: 39.7%;
   --heatmap-size: 130px;
 
-  /* Paleta PACS Dark Mode Estrito */
-  --bg-canvas: #0a0a0c;
-  --bg-primary: #121212;
-  --bg-secondary: #1e1e1e;
-  --bg-elevated: #252528;
-  --border-clinical: #2e2e32;
-  --text-primary: #e4e4e7;
-  --text-secondary: #a1a1aa;
-  --text-muted: #636366;
-  --accent-clinical: #38bdf8;
-  --alert-amber: #f59e0b;
-  --xai-crimson: #ef4444;
+  /* Superfícies em camadas suaves (carvão profundo + preto no exame) */
+  --bg-canvas: #000000;
+  --bg-shell: #111214;
+  --bg-panel: #17181b;
+  --bg-surface: #202226;
+  --bg-surface-hover: #292c31;
+  --bg-surface-active: #32363d;
+
+  --stroke-hairline: rgba(255, 255, 255, 0.07);
+  --stroke-soft: rgba(255, 255, 255, 0.11);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --text-primary: #eceef2;
+  --text-secondary: #9aa0aa;
+  --text-muted: #686e78;
+
+  /* Semântica clínica sóbria */
+  --brand-action: #2d74da;
+  --brand-action-hover: #3b82e6;
+  --warn-tone: #e0a448;
+  --finding-tone: #e26d6d;
+
+  --panel-width: 320px;
 }
 
 * {
@@ -31,32 +42,36 @@
 }
 
 body {
-  background-color: var(--bg-primary);
+  background-color: var(--bg-shell);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* ==========================================================================
-   BARRA SUPERIOR (DADOS DO PACIENTE E ESTUDO DICOM)
+   BARRA SUPERIOR
    ========================================================================== */
 .topbar {
-  height: 52px;
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-clinical);
+  height: 54px;
+  background-color: var(--bg-shell);
+  border-bottom: 1px solid var(--stroke-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  font-size: 13px;
-  z-index: 10;
+  z-index: 20;
+  flex-shrink: 0;
 }
 
-.topbar-left, .topbar-right {
+.topbar-left,
+.topbar-right {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -65,206 +80,198 @@ body {
 .system-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
   font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
-  padding-right: 16px;
-  border-right: 1px solid var(--border-clinical);
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  padding-right: 22px;
+  border-right: 1px solid var(--stroke-hairline);
 }
 
 .brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--accent-clinical);
+  display: none;
 }
 
 .patient-meta {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  gap: 26px;
 }
 
 .meta-item {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  gap: 1px;
 }
 
 .meta-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-size: 10.5px;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .meta-value {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-primary);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .status-badge {
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-clinical);
-  padding: 4px 10px;
-  border-radius: 4px;
+  background-color: var(--bg-surface);
+  box-shadow: var(--highlight-top);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
+  font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   ESTRUTURA CENTRAL (SIDEBAR + VIEWPORT PACS)
+   ÁREA DE TRABALHO (SIDEBAR + VIEWPORT)
    ========================================================================== */
 .workspace {
   flex: 1;
   display: flex;
   position: relative;
   overflow: hidden;
+  min-height: 0;
 }
 
 /* BARRA LATERAL ESQUERDA */
 .sidebar {
-  width: 68px;
-  background-color: var(--bg-secondary);
-  border-right: 1px solid var(--border-clinical);
+  width: 74px;
+  background-color: var(--bg-shell);
+  border-right: 1px solid var(--stroke-hairline);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 14px 0;
-  gap: 10px;
-  z-index: 10;
+  padding: 14px 8px;
+  gap: 6px;
+  z-index: 15;
+  flex-shrink: 0;
 }
 
 .tool-btn {
-  width: 52px;
-  height: 44px;
+  width: 56px;
+  height: 52px;
   background: transparent;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  border: 1px solid transparent;
-  gap: 3px;
+  gap: 5px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .tool-btn:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--bg-surface);
   color: var(--text-primary);
 }
 
+.tool-btn:active {
+  transform: scale(0.96);
+}
+
 .tool-btn.active {
-  background-color: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: var(--accent-clinical);
+  background-color: var(--bg-surface-active);
+  box-shadow: var(--highlight-top);
+  color: #ffffff;
 }
 
 .tool-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .tool-label {
-  font-size: 9px;
+  font-size: 10px;
+  font-weight: 500;
   color: currentColor;
-  letter-spacing: 0.2px;
 }
 
 .sidebar-divider {
   width: 28px;
   height: 1px;
-  background-color: var(--border-clinical);
-  margin: 4px 0;
+  background-color: var(--stroke-hairline);
+  margin: 6px 0;
 }
 
-/* Destaque pulsante suave para o botão XAI na Tela 1 */
-.btn-pulse-alert {
-  color: var(--alert-amber) !important;
-  border-color: rgba(245, 158, 11, 0.5) !important;
-  background-color: rgba(245, 158, 11, 0.08);
-  animation: pulseAlert 2s infinite;
-}
-
-@keyframes pulseAlert {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-  70% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-}
-
-/* ÁREA PRINCIPAL DE VISUALIZAÇÃO */
-.viewport {
-    flex: 1;
-    background-color: var(--bg-canvas);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
 
 /* ==========================================================================
-MENU TOGGLE SUPERIOR (SEMPRE VISÍVEL)
-========================================================================== */
+   VIEWPORT PRINCIPAL
+   ========================================================================== */
+.viewport {
+  flex: 1;
+  background-color: var(--bg-canvas);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* CONTROLE SEGMENTADO EM PÍLULA (ESTILO DESKTOP MODERNO) */
 .stage-toggle {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(30, 30, 34, 0.92);
-    backdrop-filter: blur(8px);
-    border: 1px solid #3f3f46;
-    border-radius: 8px;
-    padding: 4px;
-    z-index: 40;
-    display: flex;
-    gap: 4px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #16181b;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 999px;
+  padding: 3px;
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
 .stage-toggle-btn {
-    background: transparent;
-    border: none;
-    padding: 7px 16px;
-    font-size: 12px;
-    color: var(--text-secondary);
-    cursor: pointer;
-    border-radius: 5px;
-    transition: all 0.15s ease;
-    font-family: inherit;
+  background: transparent;
+  border: none;
+  padding: 6px 15px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .stage-toggle-btn:hover {
-    color: var(--text-primary);
-    background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
 }
 
 .stage-toggle-btn.active {
-  background-color: #2e2e36;
+  background-color: #2c3037;
+  box-shadow: var(--highlight-top);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* Metadados técnicos de canto (Padrão DICOM) */
+/* Metadados DICOM nos 4 cantos */
 .dicom-overlay {
-    position: absolute;
-    font-family: "JetBrains Mono", "Consolas", monospace;
-    font-size: 11px;
-    line-height: 1.45;
-    color: #71717a;
-    pointer-events: none;
-    z-index: 5;
+  position: absolute;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  z-index: 10;
 }
 
 .dicom-tl { top: 16px; left: 20px; }
@@ -272,90 +279,96 @@ MENU TOGGLE SUPERIOR (SEMPRE VISÍVEL)
 .dicom-bl { bottom: 16px; left: 20px; }
 .dicom-br { bottom: 16px; right: 20px; text-align: right; }
 
+/* Centraliza o seletor e desloca overlays quando o painel direito está aberto */
+.viewport:has(.xai-panel.visible-block) .dicom-tr,
+.viewport:has(.xai-panel.visible-block) .dicom-br {
+  right: calc(var(--panel-width) + 20px);
+}
+
+.viewport:has(.xai-panel.visible-block) .stage-toggle {
+  left: calc((100% - var(--panel-width)) / 2);
+}
+
 /* ==========================================================================
-PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
-========================================================================== */
+   PALCO DE EXAMES (1 IMAGEM OU 2 LADO A LADO)
+   ========================================================================== */
 .comparison-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    max-width: 92%;
-    max-height: 82vh;
-    transition: all 0.25s ease;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 62px 24px 44px;
 }
 
 .xray-stage {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #27272a;
-    background-color: #050505;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-    border-radius: 4px;
-    overflow: visible;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000000;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .hidden-stage {
-    display: none !important;
+  display: none !important;
 }
 
-/* Etiqueta identificadora de cada imagem (Original vs Enhanced) */
 .stage-tag {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    font-family: monospace;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 4px;
-    z-index: 12;
-    letter-spacing: 0.4px;
-    pointer-events: none;
-    white-space: nowrap;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  z-index: 12;
+  pointer-events: none;
+  white-space: nowrap;
+  background-color: rgba(12, 13, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .tag-raw {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #e8b566;
 }
 
 .tag-enhanced {
-  background: rgba(56, 189, 248, 0.18);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e6ec;
 }
 
 .xray-img {
   display: block;
   max-width: 100%;
-  max-height: 78vh;
+  max-height: calc(100vh - 160px);
   width: auto;
   height: auto;
   object-fit: contain;
-  transition: transform 0.25s ease, filter 0.25s ease;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.16s ease;
 }
 
-.comparison-wrapper.side-by-side {
-  margin-right: 330px; /* abre espaço para o painel direito no Estado 3 */
+.comparison-wrapper.side-by-side .xray-stage {
+  max-width: calc(50% - 7px);
 }
 
-/* Quando está no modo Both (Lado a Lado), ajusta a largura máxima de cada imagem */
 .comparison-wrapper.side-by-side .xray-img {
-  max-width: 31vw;
-  max-height: 74vh;
+  max-width: 100%;
+  max-height: calc(100vh - 165px);
 }
 
-/* Classes de ferramentas radiológicas */
 .xray-img.zoomed {
   transform: scale(1.32);
 }
 
 /* ==========================================================================
-   MANCHA DO MAPA DE CALOR E ANEL ROI
+   MAPA DE CALOR, ANEL ROI E TAG ANCORADA
    ========================================================================== */
 .heatmap-overlay {
   position: absolute;
@@ -367,10 +380,10 @@ PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 0, 0, 0.95) 0%,
-    rgba(255, 102, 0, 0.85) 32%,
-    rgba(255, 230, 0, 0.55) 58%,
-    rgba(0, 255, 128, 0.15) 75%,
+    rgba(255, 0, 0, 0.9) 0%,
+    rgba(255, 102, 0, 0.78) 32%,
+    rgba(255, 220, 0, 0.48) 58%,
+    rgba(0, 220, 120, 0.12) 75%,
     rgba(0, 0, 0, 0) 100%
   );
   mix-blend-mode: screen;
@@ -388,74 +401,40 @@ PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
   width: calc(var(--heatmap-size) * 0.85);
   height: calc(var(--heatmap-size) * 0.85);
   transform: translate(-50%, -50%);
-  border: 1.5px dashed rgba(239, 68, 68, 0.65);
+  border: 1.5px dashed rgba(226, 109, 109, 0.82);
   border-radius: 50%;
   pointer-events: none;
   display: none;
   z-index: 7;
 }
 
-/* ==========================================================================
-   TOOLTIP DE INFORMAÇÃO (i) - DESVINCULADO DO HEATMAP (CANTO EXTERNO)
-   ========================================================================== */
-/* ==========================================================================
-   TAG ANCORADA AO MAPA DE CALOR (SUBSTITUI O 'i' ESCONDIDO)
-   ========================================================================== */
 .roi-badge {
   position: absolute;
   top: calc(var(--heatmap-top) - (var(--heatmap-size) / 2) - 8px);
   left: var(--heatmap-left);
   transform: translate(-50%, -100%);
-  background: rgba(15, 15, 18, 0.92);
-  border: 1px solid rgba(239, 68, 68, 0.7);
-  color: #fca5a5;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
+  background-color: rgba(17, 18, 20, 0.92);
+  border: 1px solid rgba(226, 109, 109, 0.65);
+  color: #f3b4b4;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
   white-space: nowrap;
   pointer-events: none;
   display: none;
   z-index: 15;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
 }
 
 /* ==========================================================================
-   CAIXA DE JUSTIFICATIVA CLÍNICA INTEGRADA NO PAINEL DA IA
-   ========================================================================== */
-.xai-evidence-box {
-  background-color: rgba(56, 189, 248, 0.06);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 6px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
-}
-
-.xai-evidence-title {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--accent-clinical);
-  margin-bottom: 5px;
-}
-
-.xai-evidence-text {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
-/* ==========================================================================
-   ESTADO 2: MODAL DE ALERTA DE QUALIDADE DE IMAGEM
+   ESTADO 2: DIÁLOGO DE AUDITORIA DE QUALIDADE
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(10, 10, 12, 0.76);
-  backdrop-filter: blur(4px);
+  background-color: rgba(0, 0, 0, 0.68);
   display: none;
   align-items: center;
   justify-content: center;
@@ -463,18 +442,17 @@ PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
 }
 
 .modal-card {
-  width: 480px;
-  background-color: var(--bg-secondary);
-  border: 1px solid #3f3f46;
-  border-top: 3px solid var(--alert-amber);
-  border-radius: 8px;
-  padding: 24px 26px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.85);
-  animation: modalFadeIn 0.2s ease-out;
+  width: 460px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), var(--highlight-top);
+  animation: dialogPop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@keyframes modalFadeIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+@keyframes dialogPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -482,173 +460,209 @@ PALCO DE EXAMES (SUPORTA 1 IMAGEM OU 2 LADO A LADO NO MODO BOTH)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  padding: 18px 22px 12px;
 }
 
 .modal-tag {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-  color: var(--alert-amber);
-  background: rgba(245, 158, 11, 0.12);
-  padding: 4px 8px;
-  border-radius: 4px;
+  letter-spacing: -0.01em;
+  color: var(--warn-tone);
 }
 
 .modal-code {
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   color: var(--text-muted);
+  background-color: var(--bg-surface);
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 
 .modal-body-text {
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 4px 22px 22px;
+}
+
+.modal-body-text strong {
   color: var(--text-primary);
-  margin-bottom: 22px;
+  font-weight: 600;
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  border-top: 1px solid var(--border-clinical);
-  padding-top: 16px;
+  padding: 14px 22px;
+  background-color: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid var(--stroke-hairline);
 }
 
 .btn-secondary-modal {
-  background-color: transparent;
-  color: var(--text-secondary);
-  border: 1px solid #3f3f46;
-  padding: 9px 14px;
-  border-radius: 6px;
-  font-size: 12px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--stroke-soft);
+  box-shadow: var(--highlight-top);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .btn-secondary-modal:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--text-primary);
+  background-color: var(--bg-surface-hover);
 }
 
 .btn-primary-xai {
-  background-color: var(--accent-clinical);
-  color: #09090b;
+  background-color: var(--brand-action);
+  color: #ffffff;
   border: none;
-  padding: 9px 18px;
-  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .btn-primary-xai:hover {
-  filter: brightness(1.1);
+  background-color: var(--brand-action-hover);
 }
 
 /* ==========================================================================
-   ESTADO 3: PAINEL LATERAL DIREITO FLUTUANTE ("2ª OPINIÃO" - XAI)
+   ESTADO 3: PAINEL LATERAL DIREITO ACOPLADO
    ========================================================================== */
 .xai-panel {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 320px;
-  background-color: rgba(26, 26, 30, 0.95);
-  backdrop-filter: blur(10px);
-  border: 1px solid #3f3f46;
-  border-left: 3px solid var(--accent-clinical);
-  border-radius: 8px;
-  padding: 18px 20px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+  width: var(--panel-width);
+  flex: 0 0 var(--panel-width);
+  height: 100%;
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--stroke-hairline);
+  padding: 20px 18px;
   z-index: 35;
   display: none;
-  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
 }
 
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
+.xai-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.xai-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.xai-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
 
 .xai-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--border-clinical);
+  margin-bottom: 18px;
 }
 
 .xai-title {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--accent-clinical);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #ffffff;
 }
 
 .xai-badge {
-  font-size: 10px;
-  background-color: rgba(56, 189, 248, 0.12);
-  color: var(--accent-clinical);
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  padding: 3px 9px;
+  border-radius: 999px;
 }
 
+/* Achado principal com superfície suave e contraste legível */
 .xai-finding-box {
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: 6px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
+  background-color: rgba(226, 109, 109, 0.09);
+  border-radius: 10px;
+  padding: 14px 15px;
+  margin-bottom: 12px;
 }
 
 .xai-finding-text {
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-primary);
 }
 
-/* Slider de Opacidade */
+.xai-finding-text strong {
+  color: #f39c9c;
+  font-weight: 600;
+}
+
+/* Justificativa clínica */
+.xai-evidence-box {
+  background-color: var(--bg-surface);
+  border-radius: 10px;
+  padding: 14px 15px;
+  margin-bottom: 16px;
+}
+
+.xai-evidence-title {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.xai-evidence-text {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Controle de opacidade */
 .slider-container {
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-clinical);
-  border-radius: 6px;
-  padding: 12px 14px;
+  background-color: var(--bg-surface);
+  border-radius: 10px;
+  padding: 14px 15px;
 }
 
 .slider-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  font-size: 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
 }
 
 .slider-label {
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .slider-value {
   color: var(--text-primary);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  background: #2e2e32;
-  border-radius: 4px;
+  height: 5px;
+  background: #343840;
+  border-radius: 999px;
   outline: none;
   cursor: pointer;
 }
@@ -656,116 +670,143 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--accent-clinical);
-  border: 2px solid #121212;
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   cursor: grab;
 }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
-  font-size: 10px;
+  margin-top: 8px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
 .xai-legend {
   margin-top: 14px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 .legend-bar {
-  width: 110px;
+  width: 112px;
   height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #ef4444 100%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3da368 0%, #e0b341 52%, #df5858 100%);
 }
 
-/* Sistema de Chat (2ª Opinião Humana) */
+/* ==========================================================================
+   TELELAUDO / SOLICITAÇÃO DE PARECER
+   ========================================================================== */
 .btn-human-call {
   width: 100%;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid var(--accent-clinical);
-  color: var(--accent-clinical);
-  padding: 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  margin-top: 18px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--stroke-soft);
+  box-shadow: var(--highlight-top);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 16px;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-human-call:hover {
-  background: var(--accent-clinical);
-  color: #09090b;
+  background-color: var(--bg-surface-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 .chat-view {
   display: none;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.typing-indicator {
-  font-style: italic;
-  color: #a1a1aa;
-  font-size: 11.5px;
-  padding: 4px 0;
-}
-
-.chat-bubble {
-  font-size: 12px;
-  padding: 12px;
-  border-radius: 6px;
-  line-height: 1.45;
-}
-
-.msg-out {
-  background: #27272a;
-  color: var(--text-primary);
-  margin-left: 16px;
-}
-
-.msg-in {
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--text-primary);
-  border-left: 3px solid var(--accent-clinical);
-  margin-right: 12px;
-}
-
-.btn-back-chat {
-  background: #2e2e32;
-  border: 1px solid #3f3f46;
-  color: var(--text-primary);
-  padding: 8px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 6px;
-}
-
-.btn-back-chat:hover {
-  background: #3f3f46;
+  gap: 10px;
 }
 
 .chat-sla-tag {
-  font-size: 10px;
-  color: var(--text-muted);
-  text-align: center;
-  padding: 4px 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  background-color: var(--bg-surface);
+  border-radius: 8px;
+}
+
+.typing-indicator {
+  font-style: normal;
+  color: var(--warn-tone);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 10px 12px;
+  background-color: rgba(224, 164, 72, 0.1);
+  border-radius: 8px;
+}
+
+.chat-bubble {
+  font-size: 12.5px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+
+.msg-out {
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.msg-in {
+  background-color: rgba(45, 116, 218, 0.14);
+  color: var(--text-primary);
+}
+
+.msg-in strong {
+  color: #ffffff;
+}
+
+.btn-back-chat {
+  background-color: transparent;
+  border: 1px solid var(--stroke-soft);
+  color: var(--text-secondary);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-back-chat:hover {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* Classes utilitárias de visibilidade */
