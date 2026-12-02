@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 60" width="420" height="60" fill="none">
+  <text 
+    x="50%" 
+    y="44" 
+    text-anchor="middle" 
+    font-family="'The Seasons', 'Didot', 'Bodoni MT', 'Cinzel', 'Playfair Display', 'Cormorant Garamond', 'Baskerville', serif" 
+    font-size="36" 
+    font-weight="600" 
+    letter-spacing="9" 
+    fill="#F4F4F5">
+    PARALAXE
+  </text>
+  <!-- Detalhe sutil de linha editorial -->
+  <line x1="160" y1="56" x2="260" y2="56" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>
