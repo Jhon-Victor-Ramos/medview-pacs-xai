@@ -22,7 +22,7 @@
 
 *ⓘ Este repositório centraliza a documentação de pesquisa em Interação Humano-Computador (IHC) e o código-fonte do protótipo funcional do **Paralaxe**. O artefato foi desenvolvido na disciplina de Concepção de Artefatos Digitais (CAD) do Centro de Informática da Universidade Federal de Pernambuco (CIn-UFPE), sob orientação do Prof. Dr. Alex Sandro Gomes.*
 
-🔗 **Acesso ao Protótipo Funcional (Live Demo):** [Paralaxe-XAI](https://jhon-victor-ramos.github.io/paralaxe-pacs-xai/)
+🔗 **Acesso ao Protótipo Funcional (Live Demo):** [*Paralaxe-XAI*](https://jhon-victor-ramos.github.io/paralaxe-pacs-xai/)
 
 *(Para experiência fiel de estação radiológica, acesse pelo desktop e pressione `F11` para Tela Cheia).*
 
