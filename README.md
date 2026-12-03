@@ -20,9 +20,9 @@
 
 </div>
 
-*ⓘ Este repositório centraliza a documentação de pesquisa em Interação Humano-Computador (IHC) e o código-fonte do protótipo funcional do projeto **Paralaxe**. O artefato foi desenvolvido na disciplina de Concepção de Artefatos Digitais (CAD) do Centro de Informática da Universidade Federal de Pernambuco (CIn-UFPE), sob orientação do Prof. Dr. Alex Sandro Gomes.*
+*ⓘ Este repositório centraliza a documentação de pesquisa em Interação Humano-Computador (IHC) e o código-fonte do protótipo funcional do **Paralaxe**. O artefato foi desenvolvido na disciplina de Concepção de Artefatos Digitais (CAD) do Centro de Informática da Universidade Federal de Pernambuco (CIn-UFPE), sob orientação do Prof. Dr. Alex Sandro Gomes.*
 
-🔗 **Acesso ao Protótipo Funcional (Live Demo):** Link por vir
+🔗 **Acesso ao Protótipo Funcional (Live Demo):** [Paralaxe-XAI](https://jhon-victor-ramos.github.io/paralaxe-pacs-xai/)
 
 *(Para experiência fiel de estação radiológica, acesse pelo desktop e pressione `F11` para Tela Cheia).*
 
@@ -46,6 +46,29 @@ O protótipo foi construído em *Front-End* puro utilizando a técnica do **Mág
 * **Mapa de Calor (*Grad-CAM*) com Controle de Opacidade (`0%` a `100%`):** Permite ao médico atenuar ou ocultar a camada da IA em tempo real para inspecionar o tecido puro.
 * **Explicabilidade Aberta no Painel Lateral (XAI):** Exibe o score de predição (`91%`), tag ancorada na Região de Interesse (ROI) e a base de evidência clínica textual diretamente visível sem exigir cliques em ícones ocultos.
 * **Escalonamento de Exceção:** Canal integrado para segunda opinião remota em casos limítrofes inconclusivos.
+
+<div align="center">
+  <p>
+    <img src="AI Warning — Paralaxe PACS - Estação de Diagnóstico Clínico.png" alt="Auditoria Automática QA-SNR" width="100%" /><br />
+    <sub><b>Figura 1: Aviso sobre qualidade da imagem antes da <br /> aplicação da análise feita por IA (AI Warning / QA-SNR)</b></sub>
+  </p>
+  <br />
+  <p>
+    <img src="Both Mode - Paralaxe PACS — Estação de Diagnóstico Clínico.png" alt="Modo Both Lado a Lado" width="100%" /><br />
+    <sub><b>Figura 2: Modo `Both` <br /> (imagem original x aprimorada)</b></sub>
+  </p>
+  <br />
+  <p>
+    <img src="AI Analysis — Paralaxe PACS - Estação de Diagnóstico Clínico.png" alt="Análise de IA e Grad-CAM" width="100%" /><br />
+    <sub><b>Figura 3: Explicabilidade aberta <br /> e Grad-CAM (AI Analysis)</b></sub>
+  </p>
+  <br />
+  <p>
+    <img src="Telelaudo — Paralaxe PACS - Estação de Diagnóstico Clínico.png" alt="Escalonamento de Exceção" width="100%" /><br />
+    <sub><b>Figura 4: Segunda opinião — funcionalidade <br /> ainda sendo testada e sob avaliação</b></sub>
+  </p>
+</div>
+
 
 ---
 
